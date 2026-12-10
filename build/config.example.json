@@ -1,6 +1,6 @@
 {
   "repo": "ChathamHung/MinecraftPortable",
-  "upload": true,
+  "upload": false,
   "draft": false,
   "outputDir": "dist",
   "tokenEnv": "GITHUB_TOKEN",

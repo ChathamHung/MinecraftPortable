@@ -49,7 +49,7 @@ Unofficial, no-install portable builds of **Minecraft Java Edition** for Windows
 
 ### 自动构建
 
-仓库自带一键构建脚本，双击后自动完成「下载最新 Minecraft 与 Fabric → 组装便携包 → 打包 → 发布到 GitHub Releases」：
+仓库自带一键构建脚本，双击后自动完成「下载最新 Minecraft 与 Fabric → 组装便携包 → 打包」：
 
 ```text
 build\Build-Portable.cmd
@@ -57,8 +57,8 @@ build\Build-Portable.cmd
 
 - 环境：Windows 10 / 11 x64、PowerShell 5.1、.NET Framework 4.x
 - 首次构建需下载约 600–800 MB，产物输出到 `dist\`
-- 常用参数：`-Minecraft <版本>`、`-Fabric <版本>`、`-NoUpload`、`-Draft`
-- 上传使用 `GITHUB_TOKEN` 或本机 Git 凭据，详见 [build/README.md](build/README.md)
+- 常用参数：`-Minecraft <版本>`、`-Fabric <版本>`、`-NoZip`
+- 发布到 GitHub Releases 是可选的，需要时加 `-Upload`（使用 `GITHUB_TOKEN` 或本机 Git 凭据），详见 [build/README.md](build/README.md)
 
 ### 版本信息
 
@@ -166,7 +166,7 @@ The first launch builds the asset index and takes roughly 10–60 seconds; later
 ### Building from source
 
 The repository ships a one-click build script that downloads the latest Minecraft and Fabric,
-assembles the portable package, zips it and publishes it to GitHub Releases:
+assembles the portable package and zips it:
 
 ```text
 build\Build-Portable.cmd
@@ -174,8 +174,8 @@ build\Build-Portable.cmd
 
 - Requires Windows 10 / 11 x64, PowerShell 5.1 and .NET Framework 4.x
 - The first build downloads roughly 600–800 MB; output goes to `dist\`
-- Useful options: `-Minecraft <version>`, `-Fabric <version>`, `-NoUpload`, `-Draft`
-- Upload uses `GITHUB_TOKEN` or the local Git credential; see [build/README.md](build/README.md)
+- Useful options: `-Minecraft <version>`, `-Fabric <version>`, `-NoZip`
+- Publishing to GitHub Releases is optional: add `-Upload` (uses `GITHUB_TOKEN` or the local Git credential); see [build/README.md](build/README.md)
 
 ### Versions
 

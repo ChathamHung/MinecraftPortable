@@ -11,7 +11,7 @@
       3. downloads the client, libraries, assets and a Java runtime
       4. assembles the portable folder (launcher, readmes, natives, ...)
       5. packs it into a zip
-      6. uploads the zip to GitHub Releases (when a token is available)
+      6. optionally publishes the zip as a GitHub release asset (-Upload)
 
     Run Build-Portable.cmd by double-click, or call this script directly.
 
@@ -43,6 +43,7 @@ param(
     [string]$Channel = "release",
     [string]$OutputDir = "",
     [switch]$NoUpload,
+    [switch]$Upload,
     [switch]$NoZip,
     [switch]$Draft,
     [int]$Workers = 0,
@@ -94,7 +95,7 @@ function Format-Size([double]$Bytes) {
 function Get-BuilderConfig {
     $cfg = @{
         repo       = "ChathamHung/MinecraftPortable"
-        upload     = $true
+        upload     = $false
         draft      = $false
         outputDir  = "dist"
         tokenEnv   = "GITHUB_TOKEN"
@@ -613,6 +614,23 @@ function Get-GitHubRepo {
     return $null
 }
 
+function Get-GitHubError {
+    param($ErrorRecord)
+    try {
+        $resp = $ErrorRecord.Exception.Response
+        if ($resp) {
+            $stream = $resp.GetResponseStream()
+            if ($stream) {
+                $reader = New-Object System.IO.StreamReader($stream)
+                $body = $reader.ReadToEnd()
+                $reader.Dispose()
+                return ("HTTP {0}: {1}" -f [int]$resp.StatusCode, $body)
+            }
+        }
+    } catch { }
+    return $ErrorRecord.Exception.Message
+}
+
 function Publish-Release {
     param(
         $Config,
@@ -653,15 +671,20 @@ function Publish-Release {
             prerelease       = $false
             target_commitish = "main"
         } | ConvertTo-Json -Depth 4
-        $release = Invoke-RestMethod -Uri "$api/releases" -Method Post -Headers $headers -Body $payload -ContentType "application/json" -TimeoutSec 60
+        try {
+            $release = Invoke-RestMethod -Uri "$api/releases" -Method Post -Headers $headers -Body ([System.Text.Encoding]::UTF8.GetBytes($payload)) -ContentType "application/json; charset=utf-8" -TimeoutSec 60
+        } catch {
+            throw ("Failed to create release '{0}': {1}" -f $Tag, (Get-GitHubError $_))
+        }
         Write-Ok "created release $Tag"
     }
 
     $assetName = Split-Path -Leaf $AssetPath
+    $assetNameNormalized = $assetName -replace ' ', '.'
     $assets = Invoke-RestMethod -Uri "$api/releases/$($release.id)/assets" -Headers $headers -TimeoutSec 60
     foreach ($asset in @($assets)) {
-        if ($asset.name -eq $assetName) {
-            Write-Info "replacing existing asset $assetName"
+        if ($asset.name -eq $assetName -or $asset.name -eq $assetNameNormalized) {
+            Write-Info "replacing existing asset $($asset.name)"
             Invoke-RestMethod -Uri "$api/releases/assets/$($asset.id)" -Method Delete -Headers $headers -TimeoutSec 60 | Out-Null
         }
     }
@@ -673,12 +696,19 @@ function Publish-Release {
 
     $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
     if ($curl) {
-        & curl.exe -sS --fail-with-body -o NUL --request POST --upload-file $AssetPath `
+        $respFile = Join-Path $env:TEMP ("gh-upload-" + [guid]::NewGuid().ToString("N") + ".json")
+        & curl.exe -sS --fail-with-body -o $respFile --request POST --upload-file $AssetPath `
             -H "Authorization: Bearer $token" `
             -H "Content-Type: application/zip" `
             -H "X-GitHub-Api-Version: 2022-11-28" `
             "$uploadUrl"
-        if ($LASTEXITCODE -ne 0) { throw "Upload failed (curl exit code $LASTEXITCODE)." }
+        if ($LASTEXITCODE -ne 0) {
+            $detail = ""
+            if (Test-Path $respFile) { $detail = Get-Content $respFile -Raw -ErrorAction SilentlyContinue }
+            Remove-Item $respFile -Force -ErrorAction SilentlyContinue
+            throw ("Upload failed (curl exit code {0}): {1}" -f $LASTEXITCODE, $detail)
+        }
+        Remove-Item $respFile -Force -ErrorAction SilentlyContinue
     } else {
         Invoke-RestMethod -Uri $uploadUrl -Method Post -Headers $headers -InFile $AssetPath -ContentType "application/zip" -TimeoutSec 3600 | Out-Null
     }
@@ -697,6 +727,7 @@ function Publish-Release {
 $started = Get-Date
 $script:Config = Get-BuilderConfig
 if ($Workers -gt 0) { $script:Config.workers = $Workers }
+if ($Upload) { $script:Config.upload = $true }
 if ($Draft) { $script:Config.draft = $true }
 
 Write-Host ""
@@ -931,7 +962,7 @@ try {
         Write-Ok ("{0} ({1}) in {2:N1}s" -f $zipResult.path, (Format-Size $zipResult.bytes), $zipResult.seconds)
     }
 
-    Write-Step "Publishing to GitHub"
+    Write-Step "Publishing to GitHub (optional)"
     $shouldUpload = (-not $NoUpload) -and ([bool]$script:Config.upload)
     if (-not $shouldUpload) {
         Write-Warn "upload skipped"
