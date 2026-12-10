@@ -5,6 +5,11 @@ Minecraft 26.4/
 *.7z
 *.zip
 
+# Build outputs and local settings
+dist/
+build/.cache/
+build/config.json
+
 # OS junk
 Thumbs.db
 desktop.ini

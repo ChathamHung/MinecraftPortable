@@ -47,6 +47,19 @@ Unofficial, no-install portable builds of **Minecraft Java Edition** for Windows
 
 首次启动需要生成资源索引，约 10–60 秒；之后启动会快很多。
 
+### 自动构建
+
+仓库自带一键构建脚本，双击后自动完成「下载最新 Minecraft 与 Fabric → 组装便携包 → 打包 → 发布到 GitHub Releases」：
+
+```text
+build\Build-Portable.cmd
+```
+
+- 环境：Windows 10 / 11 x64、PowerShell 5.1、.NET Framework 4.x
+- 首次构建需下载约 600–800 MB，产物输出到 `dist\`
+- 常用参数：`-Minecraft <版本>`、`-Fabric <版本>`、`-NoUpload`、`-Draft`
+- 上传使用 `GITHUB_TOKEN` 或本机 Git 凭据，详见 [build/README.md](build/README.md)
+
 ### 版本信息
 
 | 组件 | 版本 |
@@ -54,7 +67,7 @@ Unofficial, no-install portable builds of **Minecraft Java Edition** for Windows
 | Minecraft | 26.4（2026-12-08 正式版） |
 | Fabric Loader | 0.20.1（适配 26.4 的最新稳定版） |
 | Java 运行时 | Eclipse Temurin 25.0.5.1 LTS（内置，x64） |
-| 启动器 | 1.1（中英双语，自动检测系统语言） |
+| 启动器 | 2.0（中英双语，自动检测系统语言，版本信息读取自 `portable.json`） |
 | 资源索引 | assets index 36 |
 | 预装模组 | 无 |
 
@@ -66,6 +79,7 @@ Minecraft 26.4/
 ├─ Run.bat               备用 / 调试启动脚本
 ├─ ReadMe!.txt           中文说明
 ├─ ReadMe (English).txt  英文说明
+├─ portable.json        版本信息（启动器读取）
 ├─ launcher.ini          名称、内存、语言设置（首次运行后生成）
 ├─ game/                 游戏目录
 │  ├─ saves/             存档
@@ -149,6 +163,20 @@ Get `Minecraft 26.4.zip` (about 612 MB) from
 
 The first launch builds the asset index and takes roughly 10–60 seconds; later launches are faster.
 
+### Building from source
+
+The repository ships a one-click build script that downloads the latest Minecraft and Fabric,
+assembles the portable package, zips it and publishes it to GitHub Releases:
+
+```text
+build\Build-Portable.cmd
+```
+
+- Requires Windows 10 / 11 x64, PowerShell 5.1 and .NET Framework 4.x
+- The first build downloads roughly 600–800 MB; output goes to `dist\`
+- Useful options: `-Minecraft <version>`, `-Fabric <version>`, `-NoUpload`, `-Draft`
+- Upload uses `GITHUB_TOKEN` or the local Git credential; see [build/README.md](build/README.md)
+
 ### Versions
 
 | Component | Version |
@@ -156,7 +184,7 @@ The first launch builds the asset index and takes roughly 10–60 seconds; later
 | Minecraft | 26.4 (release, 2026-12-08) |
 | Fabric Loader | 0.20.1 (latest stable for 26.4) |
 | Java runtime | Eclipse Temurin 25.0.5.1 LTS (bundled, x64) |
-| Launcher | 1.1 (bilingual, system language detection) |
+| Launcher | 2.0 (bilingual, system language detection, reads `portable.json`) |
 | Asset index | 36 |
 | Mods | none pre-installed |
 
@@ -168,6 +196,7 @@ Minecraft 26.4/
 ├─ Run.bat               fallback / debug launcher
 ├─ ReadMe!.txt           Chinese readme
 ├─ ReadMe (English).txt  English readme
+├─ portable.json         version metadata read by the launcher
 ├─ launcher.ini          name, memory, language (created on first run)
 ├─ game/                 game directory
 │  ├─ saves/             worlds

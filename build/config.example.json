@@ -1,0 +1,10 @@
+{
+  "repo": "ChathamHung/MinecraftPortable",
+  "upload": true,
+  "draft": false,
+  "outputDir": "dist",
+  "tokenEnv": "GITHUB_TOKEN",
+  "javaSource": "adoptium",
+  "workers": 24,
+  "releaseTag": "v{0}"
+}

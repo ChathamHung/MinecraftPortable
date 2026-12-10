@@ -1,0 +1,36 @@
+@echo off
+rem ============================================================
+rem  Minecraft {{MC}} Portable - Fabric {{FABRIC}} - Java {{JAVA_MAJOR}} (bundled)
+rem  Fallback / debug launcher. For normal use, run Minecraft.exe
+rem  (the GUI launcher handles name and offline UUID automatically).
+rem ============================================================
+setlocal
+cd /d "%~dp0"
+title Minecraft {{MC}} Portable
+
+rem ---- change these two values if you want ----
+set "PLAYER=Player"
+set "XMX=4G"
+rem ----------------------------------------------
+rem  NOTE: the offline UUID below belongs to PLAYER=Player.
+rem  If you change PLAYER here, use Minecraft.exe instead so the
+rem  matching offline UUID is generated for you.
+set "UUID={{UUID}}"
+
+if not exist "runtime\jre\bin\javaw.exe" (
+  echo [ERROR] Missing runtime\jre\bin\javaw.exe - please extract the full package.
+  pause
+  exit /b 1
+)
+if not exist "versions\{{MC}}\{{MC}}.jar" (
+  echo [ERROR] Missing versions\{{MC}}\{{MC}}.jar
+  pause
+  exit /b 1
+)
+if not exist "game" mkdir "game"
+if not exist "logs" mkdir "logs"
+
+set "CP={{CLASSPATH}}"
+
+start "" "runtime\jre\bin\javaw.exe" -XX:StackShadowPages=32 --enable-native-access=ALL-UNNAMED --add-exports "java.base/jdk.internal.misc=ALL-UNNAMED" -Xmx%XMX% -Djava.library.path=natives\java -Djna.tmpdir=natives\jna -Dorg.lwjgl.system.SharedLibraryExtractPath=natives\lwjgl -Dorg.lwjgl.librarypath=natives\java -Dio.netty.native.workdir=natives\netty -Dminecraft.launcher.brand=MCPortable -Dminecraft.launcher.version={{LAUNCHER}} "-DFabricMcEmu= net.minecraft.client.main.Main " -cp "%CP%" net.fabricmc.loader.impl.launch.knot.KnotClient --username "%PLAYER%" --version "{{VERSION_NAME}}" --gameDir "game" --assetsDir "assets" --assetIndex {{ASSET_INDEX}} --uuid "%UUID%" --accessToken 0 --clientId 0 --xuid 0 --versionType release
+exit /b 0
